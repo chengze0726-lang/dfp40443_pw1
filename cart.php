@@ -10,6 +10,7 @@
  */
 
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/auth.php';
 
 // Remove booking from cart
 if (isset($_GET['remove'])) {
