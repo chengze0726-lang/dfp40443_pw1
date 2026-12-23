@@ -8,9 +8,41 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
-// Rates are in RM per hour. You may change the sample court.
+
 return [
-    'C01' => ['id' => 'C01', 'name' => 'Badminton A', 'type' => 'Badminton',
-              'normalRate' => 10.00, 'peakRate' => 15.00],
-    // TODO: add at least FOUR (4) more courts
+    [
+        'id' => 'C001',
+        'name' => 'Badminton Court 1',
+        'type' => 'Badminton',
+        'normalRate' => 10.00,
+        'peakRate' => 15.00
+    ],
+    [
+        'id' => 'C002',
+        'name' => 'Badminton Court 2',
+        'type' => 'Badminton',
+        'normalRate' => 10.00,
+        'peakRate' => 15.00
+    ],
+    [
+        'id' => 'C003',
+        'name' => 'Basketball Court',
+        'type' => 'Basketball',
+        'normalRate' => 20.00,
+        'peakRate' => 30.00
+    ],
+    [
+        'id' => 'C004',
+        'name' => 'Futsal Court',
+        'type' => 'Futsal',
+        'normalRate' => 25.00,
+        'peakRate' => 35.00
+    ],
+    [
+        'id' => 'C005',
+        'name' => 'Volleyball Court',
+        'type' => 'Volleyball',
+        'normalRate' => 15.00,
+        'peakRate' => 20.00
+    ]
 ];
