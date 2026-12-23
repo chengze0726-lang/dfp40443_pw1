@@ -12,6 +12,8 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/src/Booking/FeeCalculator.php';
 
+use App\Booking\FeeCalculator;
+
 $courts = require __DIR__ . '/data/courts.php';
 
 $errors = [];
@@ -25,18 +27,18 @@ $hours = $_POST['hours'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validate court
-    $validCourt = false;
+    $selectedCourt = null;
 
     foreach ($courts as $court) {
-        if ($court['id'] === $courtId) {
-            $validCourt = true;
-            break;
+    if ($court['id'] === $courtId) {
+        $selectedCourt = $court;
+        break;
         }
     }
 
-    if (!$validCourt) {
-        $errors[] = "Please select a valid court.";
-    }
+if ($selectedCourt === null) {
+    $errors[] = "Please select a valid court.";
+}
 
     // Validate booking date
     $dateParts = explode('-', $bookingDate);
@@ -86,28 +88,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Calculate booking fee
     if (empty($errors)) {
+    try {
+        $calculator = new FeeCalculator($courts);
+        $fee = $calculator->calculateBookingFee($courtId, $startTime, $hours);
 
-        try {
-
-            $calculator = new App\Booking\FeeCalculator($courts);
-
-            $fee = $calculator->calculateBookingFee(
-                $courtId,
-                $startTime,
-                $validHours
-            );
-
-        } catch (InvalidArgumentException $e) {
-
-            error_log(
-                date('Y-m-d H:i:s') . " - " . $e->getMessage() . PHP_EOL,
-                3,
-                __DIR__ . '/logs/app.log'
-            );
-
-            $errors[] = "Unable to calculate your booking fee. Please check your details.";
+        // Save booking into session cart
+        if (!isset($_SESSION['cart'])) {
+            $_SESSION['cart'] = [];
         }
+
+        $_SESSION['cart'][] = [
+            'courtId' => $courtId,
+            'courtName' => $selectedCourt['name'],
+            'bookingDate' => $bookingDate,
+            'startTime' => $startTime,
+            'hours' => $hours,
+            'fee' => $fee
+        ];
+
+        // Remember the user's preferred court for 30 days
+        setcookie('preferred_court', $courtId, [
+            'expires' => time() + (30 * 24 * 60 * 60),
+            'path' => '/',
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+
+    } catch (InvalidArgumentException $e) {
+        error_log($e->getMessage());
+        $errors[] = 'Unable to calculate booking fee. Please check your booking details.';
     }
+}
 }
 
 require_once __DIR__ . '/includes/header.php';
