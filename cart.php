@@ -10,7 +10,6 @@
  */
 
 require_once __DIR__ . '/includes/config.php';
-require_once __DIR__ . '/includes/header.php';
 
 // Remove booking from cart
 if (isset($_GET['remove'])) {
@@ -24,6 +23,8 @@ if (isset($_GET['remove'])) {
     header('Location: cart.php');
     exit;
 }
+
+require_once __DIR__ . '/includes/header.php';
 
 $cart = $_SESSION['cart'] ?? [];
 $total = 0;
